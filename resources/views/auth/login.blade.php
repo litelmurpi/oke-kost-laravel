@@ -1,10 +1,7 @@
 <x-layouts.app title="Masuk">
     <main class="px-5 py-8 flex flex-col gap-6 flex-1" x-data="{ showPw: false }">
-        <div class="flex items-center gap-2.5 text-[18px] font-bold text-[var(--text)]">
-            <span class="w-9 h-9 rounded-[10px] bg-[var(--accent)] text-[var(--on-accent)] grid place-items-center" aria-hidden="true">
-                <x-icon name="house" class="w-5 h-5" />
-            </span>
-            OkeKost
+        <div class="flex items-center">
+            <img src="{{ asset('images/oke-kost-logo.png') }}" alt="OKE kost" class="h-11 w-auto">
         </div>
 
         <div class="flex flex-col gap-1">

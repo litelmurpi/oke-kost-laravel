@@ -24,8 +24,17 @@
         <table style="width: 100%;">
             <tr>
                 <td>
-                    <div class="brand">OKE KOST · {{ $property->name }}</div>
-                    <div class="sub">{{ $property->address }}</div>
+                    <table style="border-collapse: collapse;">
+                        <tr>
+                            <td style="padding-right: 10px; vertical-align: middle;">
+                                <img src="{{ public_path('images/oke-kost-logo.png') }}" alt="OKE kost" style="height: 36px; width: auto;">
+                            </td>
+                            <td style="vertical-align: middle;">
+                                <div class="brand">{{ $property->name }}</div>
+                                <div class="sub">{{ $property->address }}</div>
+                            </td>
+                        </tr>
+                    </table>
                 </td>
                 <td class="right">
                     <span class="badge">LUNAS</span><br>
