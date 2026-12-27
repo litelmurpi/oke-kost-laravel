@@ -36,7 +36,7 @@
             @endif
 
             @if(config('okekost.demo'))
-                <div class="lg:hidden">
+                <div class="xl:hidden">
                     <x-section title="Mode demo" description="Majukan tanggal, ganti akun, atau kembalikan data contoh.">
                         <x-card>
                             <x-demo-panel />

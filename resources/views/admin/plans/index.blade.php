@@ -7,29 +7,33 @@
                 Paket ditentukan otomatis dari <b>jumlah kamar</b> yang didaftarkan pemilik. Tagihan bulanan = <b>kamar terisi × harga paket</b>, jadi kamar kosong tidak ditagih.
             </x-callout>
 
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
             @foreach($plans as $p)
-                <x-card class="flex flex-col gap-2">
-                    <div class="flex items-start justify-between gap-3">
-                        <div>
-                            <h2 class="text-[18px] font-bold">{{ $p->name }}</h2>
-                            <p class="text-[13px] text-[var(--text-3)]">{{ $p->min_rooms }}–{{ $p->max_rooms }} kamar · {{ $counts[$p->id] ?? 0 }} pemilik</p>
+                <x-card class="flex flex-col justify-between gap-3">
+                    <div class="flex flex-col gap-2">
+                        <div class="flex items-start justify-between gap-3">
+                            <div>
+                                <h2 class="text-[19px] font-bold">{{ $p->name }}</h2>
+                                <p class="text-[13px] text-[var(--cb-faint)]">{{ $p->min_rooms }}–{{ $p->max_rooms }} kamar · {{ $counts[$p->id] ?? 0 }} pemilik</p>
+                            </div>
+                            <button type="button"
+                                    @click="editing = { id: {{ $p->id }}, name: @js($p->name), min: {{ $p->min_rooms }}, max: {{ $p->max_rooms }}, price: {{ $p->price_per_occupied_room ?? 0 }}, tbd: {{ $p->price_per_occupied_room === null ? 'true' : 'false' }}, action: @js(route('admin.plans.update', $p)) }"
+                                    class="w-9 h-9 rounded-full grid place-items-center cb-well hover:bg-[var(--cb-glass-3)] transition-colors shrink-0"
+                                    aria-label="Ubah paket {{ $p->name }}">
+                                <x-icon name="pencil" class="w-4 h-4" />
+                            </button>
                         </div>
-                        <button type="button"
-                                @click="editing = { id: {{ $p->id }}, name: @js($p->name), min: {{ $p->min_rooms }}, max: {{ $p->max_rooms }}, price: {{ $p->price_per_occupied_room ?? 0 }}, tbd: {{ $p->price_per_occupied_room === null ? 'true' : 'false' }}, action: @js(route('admin.plans.update', $p)) }"
-                                class="w-10 h-10 rounded-[var(--r-md)] grid place-items-center border border-[var(--border)] hover:bg-[var(--surface-hover)]"
-                                aria-label="Ubah paket {{ $p->name }}">
-                            <x-icon name="pencil" class="w-4 h-4" />
-                        </button>
+                        <p class="text-[15px] pt-1">
+                            @if($p->price_per_occupied_room === null)
+                                <span class="text-[var(--cb-faint)] italic">Harga belum ditetapkan</span>
+                            @else
+                                <b class="num text-[22px]">{{ \App\Support\Format::rupiah($p->price_per_occupied_room) }}</b>
+                                <span class="block text-[12px] text-[var(--cb-faint)]">per kamar terisi / bulan</span>
+                            @endif
+                        </p>
                     </div>
-                    <p class="text-[14.5px]">
-                        @if($p->price_per_occupied_room === null)
-                            <span class="text-[var(--text-3)] italic">Harga belum ditetapkan</span>
-                        @else
-                            <b>{{ \App\Support\Format::rupiah($p->price_per_occupied_room) }}</b> per kamar terisi / bulan
-                        @endif
-                    </p>
                     @if(! empty($p->features))
-                        <ul class="text-[13px] text-[var(--text-2)] flex flex-col gap-1 pt-1">
+                        <ul class="text-[13px] text-[var(--cb-muted)] flex flex-col gap-1.5 pt-3 border-t border-dashed border-[var(--cb-line-2)]">
                             @foreach($p->features as $f)
                                 <li>• {{ $f }}</li>
                             @endforeach
@@ -37,6 +41,7 @@
                     @endif
                 </x-card>
             @endforeach
+            </div>
         </main>
 
         <div x-show="editing !== null" x-cloak class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true">

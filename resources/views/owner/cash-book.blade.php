@@ -10,6 +10,22 @@
             <button type="submit" class="oke-btn oke-btn-secondary">Tampilkan</button>
         </form>
 
+        <div class="grid grid-cols-2 gap-3.5">
+            <x-kpi-tile
+                tone="mint"
+                label="Pendapatan Bersih"
+                :value="\App\Support\Format::rupiah($book['totalIncome'])"
+                :sub="$book['entries']->count().' transaksi lunas'"
+                chart="sparkline" />
+            <x-kpi-tile
+                tone="sky"
+                label="Sewa & Listrik"
+                :value="\App\Support\Format::rupiah($book['totalRent'] + $book['totalElectricity'])"
+                :sub="'Iuran '.\App\Support\Format::rupiahShort($book['totalFees']).' · Denda '.\App\Support\Format::rupiahShort($book['totalLateFee'])"
+                chart="bars"
+                :points="[max(1, $book['totalFees']), max(1, $book['totalElectricity']), max(1, $book['totalRent'])]" />
+        </div>
+
         <x-callout tone="info">
             Buku kas mencatat pendapatan sewa, iuran, listrik, & denda dari tagihan berstatus <b>Lunas</b> secara otomatis tanpa entri ulang. <b>Deposit</b> dipisahkan sebagai dana jaminan.
         </x-callout>

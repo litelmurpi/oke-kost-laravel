@@ -1,6 +1,6 @@
 @props(['back' => null, 'title' => null, 'subtitle' => null])
 
-<header class="sticky top-0 z-20 flex items-center gap-2 min-h-[56px] px-4 py-2 bg-[var(--bg)]/95 backdrop-blur border-b border-[var(--divider)]">
+<header class="sticky top-0 z-20 flex items-center gap-2 min-h-[56px] px-4 py-2 bg-[var(--glass-bg)] backdrop-blur-xl border-b border-[var(--divider)]">
     @if($back)
         <a href="{{ $back }}" class="w-10 h-10 -ml-2 rounded-[var(--r-md)] grid place-items-center text-[var(--text)] hover:bg-[var(--surface-sunken)]" aria-label="Kembali">
             <x-icon name="chevron-left" class="w-5 h-5" />

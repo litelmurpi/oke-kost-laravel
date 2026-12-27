@@ -14,7 +14,7 @@
                 <span class="flex items-center gap-2 shrink-0 text-right text-[13px] text-[var(--text-2)]">{{ $trailing }}</span>
             @endisset
             @if($chevron)
-                <x-icon name="chevron-right" class="w-[18px] h-[18px] text-[#b3ada0] shrink-0" />
+                <x-icon name="chevron-right" class="w-[18px] h-[18px] text-[var(--cb-faint)] shrink-0" />
             @endif
         </a>
     @else

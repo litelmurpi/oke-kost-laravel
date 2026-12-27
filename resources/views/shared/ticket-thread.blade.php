@@ -62,7 +62,7 @@
             @if($u->message)
                 @php $isMe = $u->author_role === $me; @endphp
                 <div class="flex flex-col max-w-[85%] {{ $isMe ? 'self-end items-end' : 'self-start items-start' }}">
-                    <div class="px-3.5 py-2.5 rounded-[var(--r-md)] text-[14px] {{ $isMe ? 'bg-[var(--accent)] text-[var(--on-accent)]' : 'bg-[var(--surface)] border border-[var(--border)] text-[var(--text)]' }}">
+                    <div class="px-4 py-2.5 rounded-[18px] text-[14px] {{ $isMe ? 'bg-[var(--cb-pill)] text-[var(--cb-on-pill)]' : 'bg-[var(--cb-glass-3)] ring-1 ring-[var(--cb-line)] text-[var(--cb-text)]' }}">
                         {{ $u->message }}
                     </div>
                     <span class="text-[11.5px] text-[var(--text-3)] mt-1">

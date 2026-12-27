@@ -38,19 +38,15 @@
             </div>
         @endif
 
-        <div class="flex gap-1.5 overflow-x-auto pb-1" role="tablist" aria-label="Filter tagihan">
-            @foreach([
-                'open' => ['Belum bayar', $counts['open']],
-                'pending' => ['Dicek', $counts['pending']],
-                'paid' => ['Lunas', $counts['paid']],
-                'all' => ['Semua', null],
-            ] as $key => [$lbl, $cnt])
-                <a href="{{ route('owner.bills.index', array_filter(['status' => $key, 'kamar' => $filterRoom?->id])) }}"
-                   class="px-3 py-1.5 rounded-full text-[13px] font-semibold whitespace-nowrap border transition-colors {{ $filter === $key ? 'bg-[var(--accent)] text-[var(--on-accent)] border-[var(--accent)]' : 'bg-[var(--surface)] text-[var(--text-2)] border-[var(--border)] hover:bg-[var(--surface-hover)]' }}">
-                    {{ $lbl }} @if($cnt !== null)<span class="opacity-75">{{ $cnt }}</span>@endif
-                </a>
-            @endforeach
-        </div>
+        @php
+            $billTabs = [
+                ['id' => 'open', 'label' => 'Belum bayar', 'count' => $counts['open'], 'active' => $filter === 'open', 'href' => route('owner.bills.index', array_filter(['status' => 'open', 'kamar' => $filterRoom?->id]))],
+                ['id' => 'pending', 'label' => 'Dicek', 'count' => $counts['pending'], 'active' => $filter === 'pending', 'href' => route('owner.bills.index', array_filter(['status' => 'pending', 'kamar' => $filterRoom?->id]))],
+                ['id' => 'paid', 'label' => 'Lunas', 'count' => $counts['paid'], 'active' => $filter === 'paid', 'href' => route('owner.bills.index', array_filter(['status' => 'paid', 'kamar' => $filterRoom?->id]))],
+                ['id' => 'all', 'label' => 'Semua', 'active' => $filter === 'all', 'href' => route('owner.bills.index', array_filter(['status' => 'all', 'kamar' => $filterRoom?->id]))],
+            ];
+        @endphp
+        <x-segmented label="Filter tagihan" :items="$billTabs" />
 
         @if($filter === 'open' && $lateTotal > 0)
             <p class="text-[13px] text-[var(--text-2)]">
