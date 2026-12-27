@@ -1,0 +1,81 @@
+name: Deploy OkeKost demo to InfinityFree
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: infinityfree-demo
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
+        with:
+          php-version: '8.4'
+          extensions: bcmath, dom, gd, mbstring, pdo_mysql
+          coverage: none
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Build and package the site
+        run: |
+          composer install --no-dev --prefer-dist --no-interaction
+          npm ci
+          npm run build
+          bash deploy/infinityfree/package.sh "$RUNNER_TEMP/infinityfree"
+      - name: Check hosting configuration
+        id: hosting
+        env:
+          APP_URL: ${{ vars.INFINITYFREE_APP_URL }}
+          DB_HOST: ${{ vars.INFINITYFREE_DB_HOST }}
+          APP_KEY: ${{ secrets.INFINITYFREE_APP_KEY }}
+          FTP_USERNAME: ${{ secrets.INFINITYFREE_FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.INFINITYFREE_FTP_PASSWORD }}
+        run: |
+          if [[ -z "$APP_URL" || -z "$DB_HOST" || -z "$APP_KEY" || -z "$FTP_USERNAME" || -z "$FTP_PASSWORD" ]]; then
+            echo "::notice::Build passed. Add the InfinityFree repository variables and secrets to enable uploads."
+            exit 0
+          fi
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+      - name: Protect the application folder and upload its configuration
+        if: steps.hosting.outputs.ready == 'true'
+        env:
+          APP_URL: ${{ vars.INFINITYFREE_APP_URL }}
+          DB_HOST: ${{ vars.INFINITYFREE_DB_HOST }}
+          APP_KEY: ${{ secrets.INFINITYFREE_APP_KEY }}
+          FTP_USERNAME: ${{ secrets.INFINITYFREE_FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.INFINITYFREE_FTP_PASSWORD }}
+        run: |
+          umask 077
+          php deploy/infinityfree/environment.php > "$RUNNER_TEMP/infinityfree-environment.php"
+          ftps=(curl --fail --silent --show-error --ssl-reqd --ftp-create-dirs --connect-timeout 20 --max-time 60 --user "$FTP_USERNAME:$FTP_PASSWORD")
+          "${ftps[@]}" --upload-file deploy/infinityfree/private.htaccess 'ftp://ftpupload.net/htdocs/okekost-app/.htaccess'
+          "${ftps[@]}" --upload-file "$RUNNER_TEMP/infinityfree-environment.php" 'ftp://ftpupload.net/htdocs/okekost-app/environment.php'
+          rm "$RUNNER_TEMP/infinityfree-environment.php"
+      - name: Sync site over FTPS
+        if: steps.hosting.outputs.ready == 'true'
+        uses: SamKirkland/FTP-Deploy-Action@3a9c65ae0fc12ac924ccef8afc26941cc43aad0b # v4.4.0
+        with:
+          server: ftpupload.net
+          username: ${{ secrets.INFINITYFREE_FTP_USERNAME }}
+          password: ${{ secrets.INFINITYFREE_FTP_PASSWORD }}
+          protocol: ftps
+          security: strict
+          local-dir: ${{ runner.temp }}/infinityfree/
+          server-dir: /htdocs/
+          exclude: |
+            **/.git/**
+          log-level: minimal
