@@ -43,22 +43,23 @@
 @endphp
 
 <article {{ $attributes->merge(['class' => "cb-tile {$toneClass} flex flex-col justify-between gap-3 px-4 sm:px-5 pt-4 pb-3.5 min-w-0"]) }}>
-    <div class="text-[12.5px] font-semibold text-[var(--cb-muted)] leading-snug truncate">{{ $label }}</div>
+    <div class="text-[12.5px] font-semibold text-[var(--cb-muted)] leading-snug">{{ $label }}</div>
 
     <div class="flex items-end justify-between gap-2.5">
         <div class="min-w-0 flex flex-col gap-1.5">
-            <div class="num text-[22px] sm:text-[26px] font-semibold leading-[1.1] tracking-[-0.025em] truncate">{{ $value }}</div>
+            <div class="num text-[22px] sm:text-[26px] font-semibold leading-[1.1] tracking-[-0.025em] wrap-break-word">{{ $value }}</div>
             <div class="flex flex-wrap items-center gap-1.5 text-[12px] text-[var(--cb-faint)]">
                 @if($delta)
                     <span class="cb-delta {{ $deltaDown ? 'is-down' : '' }}">{{ $delta }}</span>
                 @endif
                 @if($sub)
-                    <span class="truncate">{{ $sub }}</span>
+                    <span>{{ $sub }}</span>
                 @endif
             </div>
         </div>
 
-        <div class="hidden sm:flex h-11 w-[80px] shrink-0 items-end justify-end" aria-hidden="true">
+        @if($chart !== 'none')
+        <div class="hidden sm:flex h-11 w-12 xl:w-[80px] shrink-0 items-end justify-end" aria-hidden="true">
             @if($chart === 'ring')
                 <div class="relative w-[46px] h-[46px]">
                     <svg viewBox="0 0 44 44" class="w-full h-full -rotate-90">
@@ -100,6 +101,7 @@
                 </svg>
             @endif
         </div>
+        @endif
     </div>
 
     @if($href && $moreLabel)

@@ -115,6 +115,25 @@ class OwnerFlowTest extends TestCase
         // Kuitansi PDF belum tersedia sebelum lunas
         $this->actingAs($ratna)->get("/p/tagihan/{$inv->id}/kuitansi.pdf")->assertNotFound();
 
+        $this->actingAs($ratna)->from("/p/verifikasi?bayar={$pay->id}")->post("/p/verifikasi/{$pay->id}/setuju", [
+            'waive_late_fee' => '0',
+        ])->assertRedirect("/p/verifikasi?bayar={$pay->id}")
+            ->assertSessionHas('error', 'Nominal transfer masih kurang Rp10.000. Periksa kembali bukti bayar.');
+
+        $this->assertSame('open', $inv->fresh()->status);
+        $this->assertSame('pending', $pay->fresh()->status);
+
+        $originalAmount = $pay->amount;
+        $pay->update(['amount' => $originalAmount - 1000]);
+
+        $this->actingAs($ratna)->postJson("/p/verifikasi/{$pay->id}/setuju", [
+            'waive_late_fee' => true,
+        ])->assertUnprocessable()->assertJsonPath('message', 'Nominal transfer masih kurang Rp1.000. Periksa kembali bukti bayar.');
+
+        $this->assertSame('open', $inv->fresh()->status);
+        $this->assertSame('pending', $pay->fresh()->status);
+        $pay->update(['amount' => $originalAmount]);
+
         // Approve dengan hapuskan denda
         $this->actingAs($ratna)->post("/p/verifikasi/{$pay->id}/setuju", [
             'waive_late_fee' => '1',

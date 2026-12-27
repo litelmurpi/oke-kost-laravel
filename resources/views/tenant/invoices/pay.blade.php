@@ -12,12 +12,32 @@
 
         @include('shared.bank-card', ['property' => $property])
 
-        <form id="pay-form" method="POST" action="{{ route('tenant.invoices.pay.store', $invoice) }}" enctype="multipart/form-data" class="flex flex-col gap-4">
+        <form id="pay-form" method="POST" action="{{ route('tenant.invoices.pay.store', $invoice) }}" enctype="multipart/form-data" class="flex flex-col gap-4"
+              x-data="{
+                  proofError: '',
+                  checkProof(input) {
+                      const file = input.files[0];
+                      this.proofError = '';
+                      if (file && !/\.(jpe?g|png|pdf)$/i.test(file.name)) {
+                          this.proofError = 'Bukti transfer harus berupa JPG, PNG, atau PDF.';
+                      } else if (file && file.size > 2 * 1024 * 1024) {
+                          this.proofError = 'Ukuran file bukti maksimal 2 MB.';
+                      }
+                      input.setCustomValidity(this.proofError);
+                      input.setAttribute('aria-invalid', this.proofError ? 'true' : 'false');
+                  }
+              }">
             @csrf
 
             <x-field label="Foto atau PDF bukti transfer" for="proof" :error="$errors->first('proof')" hint="Format JPG, PNG, atau PDF maksimal 2 MB.">
-                <input id="proof" name="proof" type="file" accept="image/jpeg,image/png,application/pdf" class="oke-input py-2.5 text-[13px]" required>
+                <input id="proof" name="proof" type="file" accept="image/jpeg,image/png,application/pdf" class="oke-input py-2.5 text-[13px]"
+                       @change="checkProof($el)" aria-describedby="proof-feedback" required>
+                <p id="proof-feedback" x-show="proofError" x-cloak x-text="proofError" aria-live="polite" class="text-[12.5px] font-semibold text-[var(--late)]"></p>
             </x-field>
+
+            @if($errors->any())
+                <p class="text-[13px] text-[var(--text-2)]">Pilih ulang berkas bukti sebelum mengirim formulir kembali.</p>
+            @endif
 
             <x-field label="Nominal yang ditransfer (Rp)" for="amount" :error="$errors->first('amount')">
                 <input id="amount" name="amount" type="number" min="1000" value="{{ old('amount', $total) }}" class="oke-input mono" required>

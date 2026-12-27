@@ -158,7 +158,7 @@
                 @endif
 
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
-                    <a href="{{ route('tenant.invoices.show', $cur) }}" class="block" aria-label="Rincian {{ $cur->code }}">
+                    <a href="{{ route('tenant.invoices.show', $cur) }}" class="block">
                         @include('shared.invoice-receipt', ['invoice' => $cur, 'today' => $today])
                     </a>
 

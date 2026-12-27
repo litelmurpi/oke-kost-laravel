@@ -54,6 +54,7 @@ class BillingController extends Controller
 
         $counts = [
             'open' => $scoped->filter(fn ($v) => in_array($v['state'], ['due', 'late'], true))->count(),
+            'late' => $scoped->where('state', 'late')->count(),
             'pending' => $scoped->where('state', 'pending')->count(),
             'paid' => $scoped->where('state', 'paid')->count(),
             'all' => $scoped->count(),
@@ -61,6 +62,7 @@ class BillingController extends Controller
 
         $shown = match ($filter) {
             'open' => $scoped->filter(fn ($v) => in_array($v['state'], ['due', 'late'], true))->sortBy(fn ($v) => $v['invoice']->due_date->toDateString())->values(),
+            'late' => $scoped->where('state', 'late')->reverse()->values(),
             'pending' => $scoped->where('state', 'pending')->values(),
             'paid' => $scoped->where('state', 'paid')->values(),
             default => $scoped,

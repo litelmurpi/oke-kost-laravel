@@ -52,11 +52,14 @@
                     </div>
                 </x-field>
 
-                <button type="button"
-                        onclick="window.okekostToast('Hubungi pemilik kos (untuk penghuni) atau admin OkeKost (untuk pemilik) untuk atur ulang kata sandi.', 'info')"
-                        class="self-start text-[13px] font-semibold text-[var(--accent-text)] hover:underline">
-                    Lupa kata sandi?
-                </button>
+                <details class="text-[13px]">
+                    <summary class="w-fit py-1 cursor-pointer font-semibold text-[var(--accent-text)] hover:underline">Lupa kata sandi?</summary>
+                    <div class="mt-2 rounded-xl cb-well px-3 py-2 text-[var(--text-2)] space-y-1">
+                        <p><b>Penghuni.</b> Hubungi pemilik kos melalui nomor yang biasa kamu gunakan untuk urusan kos.</p>
+                        <p><b>Pemilik.</b> Hubungi admin OkeKost yang mendampingi pendaftaran properti.</p>
+                        <p>Sebutkan email atau nomor HP yang terdaftar agar akunmu bisa ditemukan.</p>
+                    </div>
+                </details>
 
                 <button type="submit" class="oke-btn oke-btn-primary w-full">Masuk</button>
             </form>

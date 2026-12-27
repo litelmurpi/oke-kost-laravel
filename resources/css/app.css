@@ -68,7 +68,7 @@
   --cb-shadow-pop: 0 24px 60px -18px rgba(20, 40, 56, 0.34), 0 2px 6px rgba(20, 40, 56, 0.08);
   --cb-text: #14202a;
   --cb-muted: #4c5a65;
-  --cb-faint: #5f6d78;
+  --cb-faint: #4e5b66;
   --cb-primary: #2a6f9a;
   --cb-primary-2: #8ec3ea;
   --cb-primary-ink: #1d5578;
@@ -201,7 +201,7 @@ html[data-theme="dark"] {
   --cb-shadow-pop: 0 24px 60px -18px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.08);
   --cb-text: #e8eef1;
   --cb-muted: #a7b3bb;
-  --cb-faint: #8d9aa3;
+  --cb-faint: #a8b4bd;
   --cb-primary: #79b6e3;
   --cb-primary-2: #a9d2f1;
   --cb-primary-ink: #a9d2f1;
@@ -252,7 +252,7 @@ html[data-palette="mono"] {
   --cb-line-2: rgba(17, 17, 17, 0.17);
   --cb-text: #121212;
   --cb-muted: #4f4f4c;
-  --cb-faint: #636360;
+  --cb-faint: #50504d;
   --cb-primary: #121212;
   --cb-primary-2: #a3a39e;
   --cb-primary-ink: #121212;
@@ -294,7 +294,7 @@ html[data-palette="mono"][data-theme="dark"] {
   --cb-surface: #161616;
   --cb-text: #ededeb;
   --cb-muted: #a9a9a5;
-  --cb-faint: #8e8e8a;
+  --cb-faint: #a9a9a5;
   --cb-primary: #ededeb;
   --cb-primary-2: #6c6c68;
   --cb-primary-ink: #ffffff;
@@ -520,8 +520,8 @@ html[data-palette="sage"][data-theme="dark"] {
   /* Corbel Solid Accent Tiles (re-map internal tokens for guaranteed contrast) */
   .cb-tile {
     --cb-text: #14202a;
-    --cb-muted: rgba(20, 32, 42, 0.76);
-    --cb-faint: rgba(20, 32, 42, 0.68);
+    --cb-muted: rgba(20, 32, 42, 0.85);
+    --cb-faint: rgba(20, 32, 42, 0.82);
     --cb-well: rgba(20, 32, 42, 0.09);
     --cb-line: rgba(20, 32, 42, 0.12);
     --cb-line-2: rgba(20, 32, 42, 0.22);
@@ -549,8 +549,8 @@ html[data-palette="sage"][data-theme="dark"] {
   .cb-ocean,
   html[data-palette="mono"]:not(.dark):not([data-theme="dark"]) .cb-sky {
     --cb-text: #f3f7f8;
-    --cb-muted: rgba(243, 247, 248, 0.78);
-    --cb-faint: rgba(243, 247, 248, 0.68);
+    --cb-muted: rgba(243, 247, 248, 0.88);
+    --cb-faint: rgba(243, 247, 248, 0.84);
     --cb-well: rgba(255, 255, 255, 0.13);
     --cb-line: rgba(255, 255, 255, 0.15);
     --cb-line-2: rgba(255, 255, 255, 0.25);
@@ -725,7 +725,7 @@ html[data-palette="sage"][data-theme="dark"] {
     transition: box-shadow var(--dur) var(--ease), background-color var(--dur) var(--ease);
   }
   .oke-input::placeholder,
-  .cb-input::placeholder { color: var(--cb-faint); opacity: 0.85; }
+  .cb-input::placeholder { color: var(--cb-faint); opacity: 1; }
   .oke-input:focus,
   .cb-input:focus {
     outline: none;

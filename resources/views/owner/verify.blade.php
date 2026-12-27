@@ -73,12 +73,9 @@
                                 </span>
                                 <div>
                                     <b class="block" x-text="diffNow() === 0 ? 'Nominal sesuai tagihan' : (diffNow() > 0 ? 'Lebih ' + fmt(diffNow()) : 'Kurang ' + fmt(diffNow()))"></b>
-                                    <small class="text-[var(--text-3)]">
-                                        Transfer {{ \App\Support\Format::rupiah($payment->amount) }} · tagihan <span x-text="fmt(expectedNow())"></span>
-                                        @if($feeAtTransfer > 0)
-                                            <span x-show="!waive"> termasuk denda {{ $daysLate }} hari</span>
-                                        @endif
-                                    </small>
+                                    @if($feeAtTransfer > 0)
+                                        <small x-show="!waive" class="text-[var(--text-3)]">Tagihan termasuk denda {{ $daysLate }} hari.</small>
+                                    @endif
                                 </div>
                             </li>
                             <li class="flex items-start gap-2.5">
@@ -114,29 +111,30 @@
                     </x-card>
                 </x-section>
 
-                <div class="flex items-center justify-between px-1">
-                    <span class="text-[14px] text-[var(--text-2)]">Dicatat lunas sebesar</span>
-                    <x-money :value="$payment->amount" size="md" />
-                </div>
             </main>
 
-            <x-action-bar>
-                <button type="button" @click="rejectOpen = true" class="oke-btn oke-btn-danger flex-[0.7]">
-                    <x-icon name="x" class="w-4 h-4" /> Tolak
-                </button>
-                <form method="POST" action="{{ route('owner.verify.approve', $payment) }}" class="flex-1">
-                    @csrf
-                    <input type="hidden" name="waive_late_fee" :value="waive ? '1' : '0'">
-                    <button type="submit" class="oke-btn oke-btn-primary w-full">
-                        <x-icon name="check" class="w-4 h-4" /> Tandai lunas
+            <x-action-bar class="flex-col items-stretch gap-2">
+                <dl class="flex flex-wrap justify-between gap-x-4 gap-y-1 text-[13px]" aria-live="polite">
+                    <div><dt class="text-[var(--text-2)]">Total tagihan</dt><dd class="num font-bold" x-text="fmt(expectedNow())">{{ \App\Support\Format::rupiah($expected) }}</dd></div>
+                    <div><dt class="text-[var(--text-2)]">Ditransfer</dt><dd class="num font-bold">{{ \App\Support\Format::rupiah($payment->amount) }}</dd></div>
+                    <div><dt class="text-[var(--text-2)]">Sisa tagihan</dt><dd class="num font-bold" :class="diffNow() < 0 && 'text-[var(--late)]'" x-text="fmt(Math.max(0, -diffNow()))">{{ \App\Support\Format::rupiah(max(0, -$diff)) }}</dd></div>
+                </dl>
+                <p id="approval-help" x-show="diffNow() < 0" class="text-[12.5px] text-[var(--late)]">Selisih harus diselesaikan sebelum tagihan bisa ditandai lunas.</p>
+                <div class="flex gap-3">
+                    <button id="reject-proof" type="button" @click="rejectOpen = true" aria-haspopup="dialog" class="oke-btn oke-btn-danger flex-[0.7]">
+                        <x-icon name="x" class="w-4 h-4" /> Tolak
                     </button>
-                </form>
+                    <form method="POST" action="{{ route('owner.verify.approve', $payment) }}" class="flex-1">
+                        @csrf
+                        <input type="hidden" name="waive_late_fee" value="0" :value="waive ? '1' : '0'">
+                        <button type="submit" @disabled($diff < 0) :disabled="diffNow() < 0" :aria-describedby="diffNow() < 0 ? 'approval-help' : null" class="oke-btn oke-btn-primary w-full">
+                            <x-icon name="check" class="w-4 h-4" /> Tandai lunas
+                        </button>
+                    </form>
+                </div>
             </x-action-bar>
 
-            {{-- Sheet Tolak Bukti --}}
-            <div x-show="rejectOpen" x-cloak class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true">
-                <div @click.outside="rejectOpen = false" class="w-full max-w-[420px] rounded-[var(--r-xl)] bg-[var(--surface)] p-5 border border-[var(--border)] shadow-2xl">
-                    <h3 class="text-[18px] font-bold">Tolak bukti bayar?</h3>
+            <x-modal id="reject-payment-dialog" title="Tolak bukti bayar?" open-var="rejectOpen" return-to="reject-proof">
                     <p class="text-[13.5px] text-[var(--text-2)] mt-1">Penghuni akan melihat alasanmu dan diminta mengirim bukti baru.</p>
 
                     <form method="POST" action="{{ route('owner.verify.reject', $payment) }}" class="mt-4 flex flex-col gap-3">
@@ -144,8 +142,8 @@
                         <div class="flex flex-col gap-1.5" role="radiogroup" aria-label="Alasan">
                             @foreach($reasons as $r)
                                 <label class="cursor-pointer">
-                                    <input type="radio" name="reason" value="{{ $r }}" x-model="reason" class="peer sr-only">
-                                    <span class="block px-3.5 py-2.5 rounded-[var(--r-md)] border border-[var(--border)] text-[13.5px] font-medium peer-checked:border-[var(--late)] peer-checked:bg-[var(--late-soft)] peer-checked:text-[var(--late)] peer-checked:font-semibold">{{ $r }}</span>
+                                    <input type="radio" name="reason" value="{{ $r }}" x-model="reason" class="peer sr-only" @if($loop->first) autofocus @endif>
+                                    <span class="block px-3.5 py-2.5 rounded-[var(--r-md)] border border-[var(--border)] text-[13.5px] font-medium peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--accent-text)] peer-checked:border-[var(--late)] peer-checked:bg-[var(--late-soft)] peer-checked:text-[var(--late)] peer-checked:font-semibold">{{ $r }}</span>
                                 </label>
                             @endforeach
                         </div>
@@ -157,8 +155,7 @@
                             <button type="submit" class="oke-btn oke-btn-danger-solid flex-1">Tolak bukti</button>
                         </div>
                     </form>
-                </div>
-            </div>
+            </x-modal>
         </div>
     @endif
 </x-layouts.owner>

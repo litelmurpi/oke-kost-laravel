@@ -7,6 +7,7 @@ use App\Models\Invoice;
 use App\Models\Payment;
 use App\Models\User;
 use App\Support\Clock;
+use App\Support\Format;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
@@ -85,6 +86,14 @@ class PaymentService
             $inv = Invoice::where('id', $p->invoice_id)->with('contract.room.property')->lockForUpdate()->firstOrFail();
             if ($inv->status !== 'open') {
                 throw new DomainException('Tagihan ini sudah lunas atau dibatalkan.');
+            }
+
+            $property = $inv->contract->room->property;
+            $expected = $this->billing->subtotal($inv)
+                + ($waiveLateFee ? 0 : $this->billing->lateFee($inv, $property, $p->transfer_date));
+
+            if ($p->amount < $expected) {
+                throw new DomainException('Nominal transfer masih kurang '.Format::rupiah($expected - $p->amount).'. Periksa kembali bukti bayar.');
             }
 
             $p->update([

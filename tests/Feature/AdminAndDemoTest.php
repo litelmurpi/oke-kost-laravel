@@ -48,11 +48,20 @@ class AdminAndDemoTest extends TestCase
         ])->assertRedirect();
         $this->assertSame(12000, $starter->fresh()->price_per_occupied_room);
 
-        $this->actingAs($admin)->put("/admin/paket/{$starter->id}", [
+        $this->actingAs($admin)->from('/admin/paket')->put("/admin/paket/{$starter->id}", [
             'min_rooms' => 1,
             'max_rooms' => 8, // celah ke 11
-            'price_per_occupied_room' => 12000,
-        ])->assertSessionHas('error');
+            'price_per_occupied_room' => 13000,
+        ])->assertRedirect('/admin/paket')
+            ->assertSessionHas('error')
+            ->assertSessionHas('editing_plan', $starter->id)
+            ->assertSessionHasInput('max_rooms', 8)
+            ->assertSessionHasInput('price_per_occupied_room', 13000);
+
+        $this->assertSame(10, $starter->fresh()->max_rooms);
+        $this->assertSame(12000, $starter->fresh()->price_per_occupied_room);
+
+        $this->get('/admin/paket')->assertOk()->assertSee('value="13000"', false);
     }
 
     public function test_panel_demo_geser_tanggal_dan_ganti_akun(): void

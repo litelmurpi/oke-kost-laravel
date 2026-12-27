@@ -123,7 +123,7 @@ class BillingServiceTest extends TestCase
         $pay = $inv->payments()->where('status', 'pending')->firstOrFail();
 
         $now = $this->seedToday()->setTime(10, 0);
-        $this->payments->approvePayment($pay, null, false, $now);
+        $this->payments->approvePayment($pay, null, true, $now);
 
         $this->expectException(DomainException::class);
         $this->payments->undoApproval($pay, true, $now->addSeconds(65));

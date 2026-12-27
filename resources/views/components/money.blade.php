@@ -12,7 +12,8 @@ $sizeClass = match($size) {
 };
 @endphp
 
-<span {{ $attributes->merge(['class' => "num inline-flex items-baseline gap-0.5 text-[var(--text)] {$sizeClass}"]) }} aria-label="{{ ($neg ? 'minus ' : '').'Rp'.$formatted }}">
+<span {{ $attributes->merge(['class' => "num inline-flex items-baseline gap-0.5 text-[var(--text)] {$sizeClass}"]) }}>
+    <span class="sr-only">{{ $neg ? 'minus ' : '' }}{{ $formatted }} rupiah</span>
     <span class="text-[0.65em] font-medium opacity-75" aria-hidden="true">{{ $neg ? '−' : '' }}Rp</span>
     <span aria-hidden="true">{{ $formatted }}</span>
 </span>

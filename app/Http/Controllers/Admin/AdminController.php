@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Exceptions\DomainException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\RegisterOwnerRequest;
 use App\Models\Owner;
@@ -11,6 +12,7 @@ use App\Services\SubscriptionService;
 use App\Support\Clock;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class AdminController extends Controller
@@ -123,17 +125,27 @@ class AdminController extends Controller
     public function updatePlan(Request $request, SubscriptionPlan $plan, PlatformService $platform): RedirectResponse
     {
         $tbd = $request->boolean('price_tbd');
-        $data = $request->validate([
-            'min_rooms' => ['required', 'integer', 'min:1', 'max:100'],
-            'max_rooms' => ['required', 'integer', 'min:1', 'max:100'],
-            'price_per_occupied_room' => [$tbd ? 'nullable' : 'required', 'nullable', 'integer', 'min:0', 'max:1000000'],
-        ]);
+        try {
+            $data = $request->validate([
+                'min_rooms' => ['required', 'integer', 'min:1', 'max:100'],
+                'max_rooms' => ['required', 'integer', 'min:1', 'max:100'],
+                'price_per_occupied_room' => [$tbd ? 'nullable' : 'required', 'nullable', 'integer', 'min:0', 'max:1000000'],
+            ], [], [
+                'min_rooms' => 'jumlah kamar minimum',
+                'max_rooms' => 'jumlah kamar maksimum',
+                'price_per_occupied_room' => 'harga per kamar',
+            ]);
 
-        $platform->updatePlan($plan, [
-            'min_rooms' => (int) $data['min_rooms'],
-            'max_rooms' => (int) $data['max_rooms'],
-            'price_per_occupied_room' => $tbd ? null : (int) $data['price_per_occupied_room'],
-        ]);
+            $platform->updatePlan($plan, [
+                'min_rooms' => (int) $data['min_rooms'],
+                'max_rooms' => (int) $data['max_rooms'],
+                'price_per_occupied_room' => $tbd ? null : (int) $data['price_per_occupied_room'],
+            ]);
+        } catch (ValidationException|DomainException $exception) {
+            $request->session()->flash('editing_plan', $plan->id);
+
+            throw $exception;
+        }
 
         return back()->with('success', "Paket {$plan->name} disimpan");
     }

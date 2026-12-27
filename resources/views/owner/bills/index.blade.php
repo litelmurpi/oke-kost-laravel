@@ -41,6 +41,7 @@
         @php
             $billTabs = [
                 ['id' => 'open', 'label' => 'Belum bayar', 'count' => $counts['open'], 'active' => $filter === 'open', 'href' => route('owner.bills.index', array_filter(['status' => 'open', 'kamar' => $filterRoom?->id]))],
+                ['id' => 'late', 'label' => 'Terlambat', 'count' => $counts['late'], 'active' => $filter === 'late', 'href' => route('owner.bills.index', array_filter(['status' => 'late', 'kamar' => $filterRoom?->id]))],
                 ['id' => 'pending', 'label' => 'Dicek', 'count' => $counts['pending'], 'active' => $filter === 'pending', 'href' => route('owner.bills.index', array_filter(['status' => 'pending', 'kamar' => $filterRoom?->id]))],
                 ['id' => 'paid', 'label' => 'Lunas', 'count' => $counts['paid'], 'active' => $filter === 'paid', 'href' => route('owner.bills.index', array_filter(['status' => 'paid', 'kamar' => $filterRoom?->id]))],
                 ['id' => 'all', 'label' => 'Semua', 'active' => $filter === 'all', 'href' => route('owner.bills.index', array_filter(['status' => 'all', 'kamar' => $filterRoom?->id]))],
@@ -48,7 +49,7 @@
         @endphp
         <x-segmented label="Filter tagihan" :items="$billTabs" />
 
-        @if($filter === 'open' && $lateTotal > 0)
+        @if(in_array($filter, ['open', 'late'], true) && $lateCount > 0)
             <p class="text-[13px] text-[var(--text-2)]">
                 {{ $lateCount }} tagihan terlambat · total <b class="text-[var(--late)]">{{ \App\Support\Format::rupiah($lateTotal) }}</b> termasuk denda
             </p>
@@ -57,7 +58,7 @@
         @if($shown->isEmpty())
             <x-empty-state
                 icon="receipt"
-                :title="$filter === 'open' ? 'Semua tagihan sudah dibayar' : ($filter === 'pending' ? 'Tidak ada bukti yang menunggu' : 'Belum ada tagihan')"
+                :title="match($filter) { 'open' => 'Semua tagihan sudah dibayar', 'late' => 'Tidak ada tagihan terlambat', 'pending' => 'Tidak ada bukti yang menunggu', default => 'Belum ada tagihan' }"
                 :description="$filter === 'open' ? 'Tagihan baru terbit otomatis sebelum jatuh tempo tiap penghuni.' : null" />
         @else
             @foreach($groups as $g)

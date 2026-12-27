@@ -15,11 +15,11 @@
         if ($todo['late']->isNotEmpty()) {
             $roomsStr = $todo['late']->map(fn($inv) => $inv->contract->room->room_number)->unique()->join(', ');
             $actions[] = [
-                'href' => route('owner.bills.index', ['status' => 'open']),
+                'href' => route('owner.bills.index', ['status' => 'late']),
                 'icon' => 'clock',
                 'tone' => 'late',
                 'title' => $todo['late']->count().' tagihan lewat jatuh tempo',
-                'sub' => "Kamar {$roomsStr}".($property->late_fee_enabled ? ' · denda berjalan' : ''),
+                'sub' => "Semua periode · Kamar {$roomsStr}".($property->late_fee_enabled ? ' · denda berjalan' : ''),
             ];
         }
         if ($todo['newTickets']->isNotEmpty()) {
@@ -100,12 +100,13 @@
                 <span class="cb-ping relative w-[7px] h-[7px] rounded-full bg-current" aria-hidden="true"></span>
                 <span>{{ $occ['occupied'] }}/{{ $occ['total'] }} terisi</span>
             </div>
-            <button type="button" @click="notifOpen = true"
-                    class="relative w-11 h-11 rounded-full oke-glass !p-0 grid place-items-center hover:scale-105 transition-transform shrink-0"
-                    aria-label="Pemberitahuan">
+            <button id="owner-notifications" type="button" @click="notifOpen = true" aria-haspopup="dialog"
+                    class="relative w-11 h-11 rounded-full oke-glass !p-0 grid place-items-center hover:scale-105 transition-transform shrink-0 sm:flex sm:w-auto sm:gap-2 sm:!px-3">
                 <x-icon name="bell" class="w-5 h-5" />
+                <span class="sr-only sm:not-sr-only text-[12px] font-semibold">Pemberitahuan</span>
                 @if($unseen > 0)
-                    <span class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[var(--cb-down)] text-white text-[10px] font-bold grid place-items-center">{{ $unseen }}</span>
+                    <span aria-hidden="true" class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[var(--cb-down)] text-white text-[10px] font-bold grid place-items-center">{{ $unseen }}</span>
+                    <span class="sr-only">{{ $unseen }} baru</span>
                 @endif
             </button>
         </header>
@@ -126,8 +127,8 @@
                     label="Hunian Kamar"
                     :value="round($occ['rate'] * 100).'%'"
                     :sub="$occ['occupied'].' dari '.$occ['total'].' kamar'"
-                    chart="bars"
-                    :points="[max(1, $occ['vacant']), max(1, $occ['maintenance']), max(1, $occ['occupied'])]"
+                    chart="ring"
+                    :percent="round($occ['rate'] * 100)"
                     moreLabel="Lihat kamar"
                     :href="route('owner.rooms.index')" />
 
@@ -145,24 +146,22 @@
                 <x-kpi-tile
                     tone="lemon"
                     label="Perlu Tindakan"
-                    :value="count($actions).' item'"
+                    :value="count($actions).' tindakan'"
                     :sub="$todo['pending']->count().' bukti · '.$todo['newTickets']->count().' keluhan'"
-                    chart="ring"
-                    :percent="round($occ['rate'] * 100)"
-                    moreLabel="Verifikasi sekarang"
-                    :href="route('owner.verify.index')" />
+                    chart="none"
+                    moreLabel="Lihat tindakan"
+                    href="#perlu-tindakan" />
 
                 <x-kpi-tile
                     tone="coral"
                     label="Tagihan Telat"
-                    :value="$inc['counts']['late'].' telat'"
-                    :sub="$upcoming->count().' jatuh tempo ≤ '.$property->reminder_days.'h'"
-                    :delta="$inc['counts']['late'] ? $inc['counts']['late'].' perlu dicek' : 'Aman'"
-                    :deltaDown="$inc['counts']['late'] > 0"
-                    chart="equaliser"
-                    :points="[max(1, $inc['counts']['paid']), max(1, $inc['counts']['pending']), max(1, $inc['counts']['due']), max(1, $upcoming->count()), max(1, $inc['counts']['late'])]"
-                    moreLabel="Lihat tagihan"
-                    :href="route('owner.bills.index', ['status' => 'open'])" />
+                    :value="$todo['late']->count().' telat'"
+                    :sub="$inc['counts']['late'].' telat bulan ini'"
+                    delta="Semua periode"
+                    :deltaDown="$todo['late']->isNotEmpty()"
+                    chart="none"
+                    moreLabel="Lihat tagihan telat"
+                    :href="route('owner.bills.index', ['status' => 'late'])" />
             </div>
 
             {{-- Hero Gauge + Monthly Revenue Chart --}}
@@ -200,7 +199,7 @@
                     :segments="$donutSegments" />
 
                 <div class="lg:col-span-7 flex flex-col gap-5">
-                    <x-section title="Perlu tindakan">
+                <x-section id="perlu-tindakan" tabindex="-1" title="Perlu tindakan">
                         @if(count($actions))
                             <x-card flush>
                                 <x-list>
@@ -264,7 +263,7 @@
         </main>
 
         {{-- Corbel Floating Side Sheet Pemberitahuan --}}
-        <x-sheet openVar="notifOpen" title="Pemberitahuan" subtitle="Hal yang butuh perhatianmu hari ini.">
+        <x-sheet openVar="notifOpen" title="Pemberitahuan" subtitle="Hal yang butuh perhatianmu hari ini." return-to="owner-notifications">
             @if(count($actions))
                 <x-list>
                     @foreach($actions as $a)

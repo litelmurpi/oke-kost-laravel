@@ -13,6 +13,20 @@
             deposit: {{ (int) old('deposit', $defaultDeposit) }},
             depositOn: @js($property->deposit_enabled),
             termOpts() { return [1, 3, 6, 12].filter(m => m >= this.cycle && m % this.cycle === 0); },
+            goToStep(next, form) {
+                this.step = next;
+                requestAnimationFrame(() => form.querySelectorAll('[data-step-heading]')[next].focus());
+            },
+            nextStep(form) {
+                const panel = form.querySelectorAll('[data-step-panel]')[this.step];
+                const invalid = [...panel.querySelectorAll('input')].find(input => !input.validity.valid);
+                if (invalid) {
+                    invalid.focus();
+                    invalid.reportValidity();
+                    return;
+                }
+                this.goToStep(this.step + 1, form);
+            },
             setCycle(c) {
                 this.cycle = c;
                 if (this.term % c !== 0 || this.term < c) {
@@ -30,24 +44,27 @@
     >
         <main class="px-5 py-4 flex-1 flex flex-col gap-5">
             <ol class="grid grid-cols-3 gap-2 text-center text-[12px] font-semibold">
-                <li :class="step === 0 ? 'bg-[var(--accent)] text-[var(--on-accent)]' : 'bg-[var(--surface-sunken)] text-[var(--text-2)]'" class="py-2 rounded-[var(--r-md)]">1. Penghuni</li>
-                <li :class="step === 1 ? 'bg-[var(--accent)] text-[var(--on-accent)]' : 'bg-[var(--surface-sunken)] text-[var(--text-2)]'" class="py-2 rounded-[var(--r-md)]">2. Kontrak</li>
-                <li :class="step === 2 ? 'bg-[var(--accent)] text-[var(--on-accent)]' : 'bg-[var(--surface-sunken)] text-[var(--text-2)]'" class="py-2 rounded-[var(--r-md)]">3. Ringkasan</li>
+                <li :aria-current="step === 0 ? 'step' : null" :class="step === 0 ? 'bg-[var(--accent)] text-[var(--on-accent)]' : 'bg-[var(--surface-sunken)] text-[var(--text-2)]'" class="py-2 rounded-[var(--r-md)]">1. Penghuni</li>
+                <li :aria-current="step === 1 ? 'step' : null" :class="step === 1 ? 'bg-[var(--accent)] text-[var(--on-accent)]' : 'bg-[var(--surface-sunken)] text-[var(--text-2)]'" class="py-2 rounded-[var(--r-md)]">2. Kontrak</li>
+                <li :aria-current="step === 2 ? 'step' : null" :class="step === 2 ? 'bg-[var(--accent)] text-[var(--on-accent)]' : 'bg-[var(--surface-sunken)] text-[var(--text-2)]'" class="py-2 rounded-[var(--r-md)]">3. Ringkasan</li>
             </ol>
 
             @if($errors->any())
                 <x-callout tone="late">{{ $errors->first() }}</x-callout>
             @endif
 
-            <form id="checkin-form" method="POST" action="{{ route('owner.rooms.checkin.store', $room) }}" enctype="multipart/form-data" class="flex flex-col gap-4">
+            <form id="checkin-form" x-ref="checkinForm" method="POST" action="{{ route('owner.rooms.checkin.store', $room) }}" enctype="multipart/form-data" class="flex flex-col gap-4"
+                  @keydown.enter="if (step < 2 && $event.target.matches('input:not([type=file])')) { $event.preventDefault(); nextStep($el); }">
                 @csrf
 
-                <div x-show="step === 0" class="flex flex-col gap-4">
+                <div x-show="step === 0" data-step-panel="0" class="flex flex-col gap-4">
+                    <h2 tabindex="-1" data-step-heading class="sr-only">Langkah 1: Data penghuni</h2>
                     <x-field label="Nama lengkap" for="ci_name" :error="$errors->first('name')">
-                        <input id="ci_name" name="name" type="text" x-model="name" class="oke-input" required>
+                        <input id="ci_name" name="name" type="text" x-model="name" minlength="2" maxlength="100" class="oke-input" required>
                     </x-field>
                     <x-field label="Nomor HP / WhatsApp" for="ci_phone" :error="$errors->first('phone')">
-                        <input id="ci_phone" name="phone" type="tel" x-model="phone" placeholder="0812 3456 7890" class="oke-input" required>
+                        <input id="ci_phone" name="phone" type="tel" x-model="phone" pattern="(?:\+62|62|0)8[0-9\s\-]{7,14}"
+                               placeholder="0812 3456 7890" class="oke-input" required>
                     </x-field>
                     <x-field label="Email" for="ci_email" optional :error="$errors->first('email')">
                         <input id="ci_email" name="email" type="email" value="{{ old('email') }}" class="oke-input">
@@ -63,7 +80,8 @@
                     </x-field>
                 </div>
 
-                <div x-show="step === 1" x-cloak class="flex flex-col gap-4">
+                <div x-show="step === 1" x-cloak data-step-panel="1" class="flex flex-col gap-4">
+                    <h2 tabindex="-1" data-step-heading class="sr-only">Langkah 2: Kontrak</h2>
                     <x-field label="Tanggal masuk" for="start_date" :error="$errors->first('start_date')" hint="Menjadi tanggal jatuh tempo setiap bulan.">
                         <input id="start_date" name="start_date" type="date" x-model="startDate" class="oke-input" required>
                     </x-field>
@@ -106,7 +124,8 @@
                     @endif
                 </div>
 
-                <div x-show="step === 2" x-cloak class="flex flex-col gap-4">
+                <div x-show="step === 2" x-cloak data-step-panel="2" class="flex flex-col gap-4">
+                    <h2 tabindex="-1" data-step-heading class="sr-only">Langkah 3: Ringkasan</h2>
                     <x-card>
                         <dl class="flex flex-col gap-2 text-[14px]">
                             <div class="flex justify-between"><dt class="text-[var(--text-3)]">Penghuni</dt><dd class="font-semibold" x-text="name || '-'"></dd></div>
@@ -125,9 +144,9 @@
         </main>
 
         <x-action-bar>
-            <button type="button" x-show="step > 0" @click="step--" class="oke-btn oke-btn-secondary flex-1">Kembali</button>
-            <button type="button" x-show="step < 2" @click="step++" class="oke-btn oke-btn-primary flex-1">Lanjut</button>
-            <button type="submit" form="checkin-form" x-show="step === 2" x-cloak class="oke-btn oke-btn-primary flex-1">Simpan check-in</button>
+            <button type="button" x-show="step > 0" @click="goToStep(step - 1, $refs.checkinForm)" class="oke-btn oke-btn-secondary flex-1">Kembali</button>
+            <button type="button" x-show="step < 2" @click="nextStep($refs.checkinForm)" class="oke-btn oke-btn-primary flex-1">Lanjut</button>
+            <button type="submit" form="checkin-form" x-show="step === 2" :disabled="step !== 2" x-cloak class="oke-btn oke-btn-primary flex-1">Simpan check-in</button>
         </x-action-bar>
     </div>
 </x-layouts.owner>

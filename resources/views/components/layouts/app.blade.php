@@ -29,7 +29,7 @@
 <body class="antialiased selection:bg-[var(--cb-sky)] selection:text-[#14202a]">
     <div class="cb-mesh" aria-hidden="true"><i></i><i></i><i></i></div>
 
-    <div class="oke-outer {{ $wide ? 'lg:pl-24 lg:pr-6' : 'px-0 sm:px-4' }}">
+    <div class="oke-outer {{ $wide ? 'lg:pl-40 lg:pr-6' : 'px-0 sm:px-4' }}">
         <div class="oke-column {{ $wide ? 'oke-column-wide' : '' }}">
             {{ $slot }}
         </div>

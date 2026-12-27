@@ -5,7 +5,7 @@
 ])
 
 <div role="navigation" aria-label="{{ $label }}"
-     {{ $attributes->merge(['class' => 'cb-well inline-flex items-center gap-0.5 rounded-full p-[3px] max-w-full overflow-x-auto']) }}>
+     {{ $attributes->merge(['class' => 'cb-well grid w-full max-w-full grid-cols-2 gap-1 rounded-2xl p-1 sm:inline-flex sm:w-fit sm:flex-wrap sm:items-center']) }}>
     @foreach($items as $item)
         @php
             $isActive = ($item['active'] ?? false) || ($active !== null && ($item['id'] ?? null) === $active);
