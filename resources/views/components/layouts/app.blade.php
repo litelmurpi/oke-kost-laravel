@@ -1,25 +1,40 @@
-@props(['title' => 'OkeKost'])
+@props(['title' => 'OkeKost', 'wide' => false])
 
 <!doctype html>
-<html lang="id">
+<html lang="id" data-palette="pastel" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#F6F3EE">
+    <meta name="theme-color" content="#E6ECEF">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <link rel="icon" type="image/png" href="{{ asset('images/oke-kost-icon.png') }}?v=2">
     <link rel="shortcut icon" href="{{ asset('favicon.ico') }}?v=2">
     <title>{{ $title }} — OkeKost</title>
+    <script>
+        (function () {
+            try {
+                var root = document.documentElement;
+                var theme = localStorage.getItem('okekost-theme') === 'dark' ? 'dark' : 'light';
+                var palette = localStorage.getItem('okekost-palette') || 'pastel';
+                if (['pastel', 'mono', 'ocean', 'sage'].indexOf(palette) === -1) palette = 'pastel';
+                root.dataset.theme = theme;
+                root.dataset.palette = palette;
+                root.classList.toggle('dark', theme === 'dark');
+            } catch (e) {}
+        })();
+    </script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>[x-cloak] { display: none !important; }</style>
 </head>
-<body>
-    <div class="oke-outer">
-        <div class="oke-column">
+<body class="antialiased selection:bg-[var(--cb-sky)] selection:text-[#14202a]">
+    <div class="cb-mesh" aria-hidden="true"><i></i><i></i><i></i></div>
+
+    <div class="oke-outer {{ $wide ? 'lg:pl-24 lg:pr-6' : 'px-0 sm:px-4' }}">
+        <div class="oke-column {{ $wide ? 'oke-column-wide' : '' }}">
             {{ $slot }}
         </div>
         @if(config('okekost.demo'))
-            <aside class="hidden lg:block w-[280px] py-6 shrink-0" aria-label="Panel demo">
+            <aside class="hidden xl:block w-[276px] py-6 shrink-0" aria-label="Panel demo">
                 <div class="sticky top-6 oke-card flex flex-col gap-4">
                     <div>
                         <b class="block text-[15px]">Mode demo</b>

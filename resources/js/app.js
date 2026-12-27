@@ -1,6 +1,5 @@
-import '@fontsource-variable/plus-jakarta-sans';
-import '@fontsource-variable/fraunces';
-import '@fontsource-variable/jetbrains-mono';
+import '@fontsource-variable/urbanist';
+import '@fontsource-variable/dm-sans';
 import Alpine from 'alpinejs';
 
 window.Alpine = Alpine;

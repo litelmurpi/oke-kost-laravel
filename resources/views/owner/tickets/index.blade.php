@@ -1,4 +1,13 @@
 <x-layouts.owner title="Keluhan" :tabs="true">
+    @php
+        $ticketTabs = [
+            ['id' => 'open', 'label' => 'Aktif', 'count' => $counts['open'], 'active' => $filter === 'open', 'href' => route('owner.tickets.index', ['status' => 'open'])],
+            ['id' => 'new', 'label' => 'Baru', 'count' => $counts['new'], 'active' => $filter === 'new', 'href' => route('owner.tickets.index', ['status' => 'new'])],
+            ['id' => 'in_progress', 'label' => 'Diproses', 'count' => $counts['in_progress'], 'active' => $filter === 'in_progress', 'href' => route('owner.tickets.index', ['status' => 'in_progress'])],
+            ['id' => 'done', 'label' => 'Selesai', 'count' => $counts['done'], 'active' => $filter === 'done', 'href' => route('owner.tickets.index', ['status' => 'done'])],
+        ];
+    @endphp
+
     <x-page-hero title="Keluhan">
         <x-slot:eyebrow>
             @include('owner.partials.property-switcher', ['properties' => $properties, 'property' => $property])
@@ -6,24 +15,14 @@
     </x-page-hero>
 
     <main class="px-5 pb-8 flex flex-col gap-4">
-        <div class="flex gap-1.5 overflow-x-auto pb-1" role="tablist">
-            @foreach([
-                'open' => ['Aktif', $counts['open']],
-                'new' => ['Baru', $counts['new']],
-                'in_progress' => ['Diproses', $counts['in_progress']],
-                'done' => ['Selesai', $counts['done']],
-            ] as $key => [$lbl, $cnt])
-                <a href="{{ route('owner.tickets.index', ['status' => $key]) }}"
-                   class="px-3 py-1.5 rounded-full text-[13px] font-semibold whitespace-nowrap border transition-colors {{ $filter === $key ? 'bg-[var(--accent)] text-[var(--on-accent)] border-[var(--accent)]' : 'bg-[var(--surface)] text-[var(--text-2)] border-[var(--border)] hover:bg-[var(--surface-hover)]' }}">
-                    {{ $lbl }} <span class="opacity-75">{{ $cnt }}</span>
-                </a>
-            @endforeach
-        </div>
+        <x-segmented label="Filter keluhan" :items="$ticketTabs" />
 
         @if($shown->isEmpty())
-            <x-empty-state icon="message-square" title="Tidak ada keluhan" description="Keluhan dari penghuni akan tampil di sini." />
+            <x-card>
+                <x-empty-state icon="message-square" title="Tidak ada keluhan" description="Keluhan dari penghuni akan tampil di sini." />
+            </x-card>
         @else
-            <div class="flex flex-col gap-3">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                 @foreach($shown as $t)
                     @php
                         $room = $t->contract->room;
@@ -35,17 +34,17 @@
                     @endphp
                     <a href="{{ route('owner.tickets.show', $t) }}" class="oke-ticket">
                         <span class="oke-ticket-stub">
-                            <small class="text-[10px] uppercase tracking-wider text-[var(--text-3)]">Kamar</small>
+                            <small class="text-[10px] uppercase tracking-wider text-[var(--cb-faint)]">Kamar</small>
                             <b class="num text-[18px]">{{ $room->room_number }}</b>
-                            <span class="mono text-[10px] text-[var(--text-3)] truncate max-w-full">{{ $t->code }}</span>
+                            <span class="mono text-[10px] text-[var(--cb-faint)] truncate max-w-full">{{ $t->code }}</span>
                         </span>
-                        <span class="p-3 flex-1 min-w-0 flex flex-col gap-1">
-                            <span class="font-semibold text-[15px] text-[var(--text)] truncate">{{ $t->title }}</span>
-                            <span class="text-[12px] text-[var(--text-3)]">{{ $catLbl }} · {{ explode(' ', $tenant->name)[0] }} · {{ \App\Support\Format::ago($t->created_at) }}</span>
+                        <span class="p-3.5 flex-1 min-w-0 flex flex-col gap-1">
+                            <span class="font-semibold text-[15px] text-[var(--cb-text)] truncate">{{ $t->title }}</span>
+                            <span class="text-[12px] text-[var(--cb-faint)]">{{ $catLbl }} · {{ explode(' ', $tenant->name)[0] }} · {{ \App\Support\Format::ago($t->created_at) }}</span>
                             @if($lastMsg)
-                                <span class="text-[12.5px] text-[var(--text-2)] truncate">{{ $lastMsg->author_role === 'owner' ? 'Kamu: ' : '' }}{{ $lastMsg->message }}</span>
+                                <span class="text-[12.5px] text-[var(--cb-muted)] truncate">{{ $lastMsg->author_role === 'owner' ? 'Kamu: ' : '' }}{{ $lastMsg->message }}</span>
                             @endif
-                            <span class="mt-0.5"><x-badge :tone="$stTone">{{ $stLbl }}</x-badge></span>
+                            <span class="mt-1"><x-status-dot :tone="$stTone" :label="$stLbl" /></span>
                         </span>
                     </a>
                 @endforeach

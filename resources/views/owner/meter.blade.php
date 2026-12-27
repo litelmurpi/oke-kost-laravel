@@ -47,7 +47,7 @@
                     @foreach($prog['rooms'] as $r)
                         @php $isDone = $prog['doneIds']->contains($r->id); $isCur = $r->id === $room->id; @endphp
                         <a href="{{ route('owner.meter.index', ['kamar' => $r->id]) }}"
-                           class="px-3 py-1.5 rounded-[var(--r-sm)] text-[13px] font-semibold mono border shrink-0 transition-colors {{ $isCur ? 'bg-[var(--accent)] text-[var(--on-accent)] border-[var(--accent)]' : ($isDone ? 'bg-[var(--ok-soft)] text-[var(--ok)] border-[#c9dfd2]' : 'bg-[var(--surface)] border-[var(--border)]') }}">
+                           class="px-3.5 py-1.5 rounded-full text-[13px] font-semibold mono shrink-0 transition-all {{ $isCur ? 'bg-[var(--cb-pill)] text-[var(--cb-on-pill)] shadow-xs' : ($isDone ? 'bg-[var(--cb-up-soft)] text-[var(--cb-up)]' : 'bg-[var(--cb-glass-2)] text-[var(--cb-muted)] ring-1 ring-[var(--cb-line)] hover:text-[var(--cb-text)]') }}">
                             {{ $r->room_number }}
                         </a>
                     @endforeach

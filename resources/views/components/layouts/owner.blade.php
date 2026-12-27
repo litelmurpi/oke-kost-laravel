@@ -11,8 +11,8 @@
         ->count() : 0;
 @endphp
 
-<x-layouts.app :title="$title">
-    <div class="flex-1 flex flex-col">
+<x-layouts.app :title="$title" :wide="true">
+    <div class="flex-1 flex flex-col {{ $tabs ? 'pb-28 lg:pb-8' : '' }}">
         {{ $slot }}
     </div>
     @if($tabs)
