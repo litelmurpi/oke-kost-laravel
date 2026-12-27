@@ -16,7 +16,7 @@ jobs:
   deploy:
     if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -67,15 +67,7 @@ jobs:
           rm "$RUNNER_TEMP/infinityfree-environment.php"
       - name: Sync site over FTPS
         if: steps.hosting.outputs.ready == 'true'
-        uses: SamKirkland/FTP-Deploy-Action@3a9c65ae0fc12ac924ccef8afc26941cc43aad0b # v4.4.0
-        with:
-          server: ftpupload.net
-          username: ${{ secrets.INFINITYFREE_FTP_USERNAME }}
-          password: ${{ secrets.INFINITYFREE_FTP_PASSWORD }}
-          protocol: ftps
-          security: strict
-          local-dir: ${{ runner.temp }}/infinityfree/
-          server-dir: /htdocs/
-          exclude: |
-            **/.git/**
-          log-level: minimal
+        env:
+          FTP_USERNAME: ${{ secrets.INFINITYFREE_FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.INFINITYFREE_FTP_PASSWORD }}
+        run: python3 deploy/infinityfree/sync.py "$RUNNER_TEMP/infinityfree"
